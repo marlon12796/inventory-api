@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TipoMovimiento {
+  INGRESO
+  VENTA
+}
+
+enum IdempotencyStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Company {
+  id         String      @id
+  name       String
+  createdAt  DateTime    @default(now())
+  warehouses Warehouse[]
+  products   Product[]
+
+  @@map("companies")
+}
+
+model Warehouse {
+  id        String   @id
+  empresaId String
+  name      String
+  createdAt DateTime @default(now())
+
+  company Company                 @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  stocks  ProductWarehouseStock[]
+
+  @@unique([empresaId, id])
+  @@map("warehouses")
+}
+
+model Product {
+  id        String   @id
+  empresaId String
+  sku       String
+  name      String
+  createdAt DateTime @default(now())
+
+  company Company                 @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  stocks  ProductWarehouseStock[]
+
+  @@unique([empresaId, id])
+  @@map("products")
+}
+
+model ProductWarehouseStock {
+  id               String   @id @default(uuid())
+  empresaId        String
+  almacenId        String
+  productoId       String
+  stockActual      Int      @default(0)
+  stockTransito    Int      @default(0)
+  plazoEntregaDias Int      @default(7)
+  stockSeguridad   Int      @default(20)
+  loteCompra       Int      @default(24)
+  diasCobertura    Int      @default(14)
+  updatedAt        DateTime @updatedAt
+
+  warehouse Warehouse @relation(fields: [empresaId, almacenId], references: [empresaId, id], onDelete: Cascade)
+  product   Product   @relation(fields: [empresaId, productoId], references: [empresaId, id], onDelete: Cascade)
+
+  @@unique([empresaId, almacenId, productoId])
+  @@index([empresaId, almacenId])
+  @@map("product_warehouse_stocks")
+}
+
+model Movement {
+  id              String         @id @default(uuid())
+  empresaId       String
+  almacenId       String
+  productoId      String
+  tipo            TipoMovimiento
+  cantidad        Int
+  stockResultante Int
+  createdAt       DateTime       @default(now())
+
+  @@index([empresaId, almacenId, productoId, createdAt])
+  @@map("movements")
+}
+
+model IdempotencyRecord {
+  id           String            @id @default(uuid())
+  empresaId    String
+  key          String
+  operation    String
+  requestHash  String
+  status       IdempotencyStatus @default(PROCESSING)
+  statusCode   Int?
+  responseBody Json?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@unique([empresaId, key])
+  @@map("idempotency_records")
+}

@@ -1,8 +1,18 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from './common/infrastructure/prisma.service.js';
 
 @Injectable()
 export class AppService {
-  getHello(): string {
-    return 'Hello World!';
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getHealth() {
+    // Validar conexión real a base de datos como parte del Walking Skeleton
+    await this.prisma.$queryRaw`SELECT 1`;
+    return {
+      status: 'ok',
+      service: 'inventory-api',
+      timestamp: new Date().toISOString(),
+      database: 'connected',
+    };
   }
 }

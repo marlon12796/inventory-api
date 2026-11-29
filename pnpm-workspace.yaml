@@ -1,2 +1,6 @@
 allowBuilds:
-  '@scarf/scarf': set this to true or false
+  '@prisma/client': true
+  '@prisma/engines': true
+  '@scarf/scarf': true
+  esbuild: true
+  prisma: true

@@ -49,7 +49,9 @@ Las invariantes críticas fueron:
 
 ### Etapa 2: especificación y supuestos
 
-El enunciado deja abiertos varios detalles. Los convertí en decisiones verificables: cantidades enteras positivas, ventana de 30 días inclusiva, fecha de corte por defecto igual a `now`, `404` para recursos de otro tenant, conflicto de idempotencia con payload diferente y stock en tránsito incluido únicamente en la posición.
+El enunciado deja abiertos varios detalles. Los convertí en decisiones verificables: cantidades enteras positivas, ventana móvil de 30 × 24 horas, fecha de corte por defecto igual a `now`, `404` para recursos de otro tenant, conflicto de idempotencia con payload diferente y stock en tránsito incluido únicamente en la posición.
+
+La ventana usa `createdAt >= fechaCorte - 30 días` y `createdAt <= fechaCorte`, con timestamps comparados en UTC. Si una fecha representa una hora local, se envía con offset ISO-8601, por ejemplo `2026-11-29T23:59:59-05:00` para Lima.
 
 ### Etapa 3: walking skeleton
 
@@ -192,20 +194,19 @@ El código final fue revisado, compilado y probado en el repositorio. No se reut
 
 Requisitos: Docker y Docker Compose.
 
-El `Dockerfile` usa targets multistage (`development`, `build` y `production`). El archivo `docker-compose.override.yml` agrega la API, monta el código fuente y ejecuta `pnpm run start:dev` con watch:
+El `Dockerfile` usa targets multistage (`development`, `build` y `production`). En desarrollo, el override monta el código fuente, aplica las migraciones automáticamente y ejecuta NestJS con watch.
+
+### Receta de inicio
+
+Ejecuta estos comandos en orden:
 
 ```bash
-docker compose up --build
-```
-
-El override conecta la aplicación al hostname interno `postgres`. El entrypoint de desarrollo aplica las migraciones y luego ejecuta `pnpm run start:dev` con watch. La única URL de conexión es `DATABASE_URL`.
-Antes de ejecutar estos comandos, copia `.env.example` a `.env` y cambia los valores locales. `.env` está excluido de Git; en producción, inyecta `DATABASE_URL` desde el gestor de secretos de la plataforma.
-
-Para cargar los datos ficticios iniciales una sola vez:
-
-```bash
+cp .env.example .env
+docker compose up --build -d
 docker compose exec api pnpm exec prisma db seed
 ```
+
+El primer comando crea la configuración local; el segundo levanta PostgreSQL y la API; el tercero carga los datos ficticios iniciales una sola vez. `.env` está excluido de Git y en producción `DATABASE_URL` debe inyectarse desde el gestor de secretos.
 
 ## 10. Diseño AWS (sin desplegar)
 

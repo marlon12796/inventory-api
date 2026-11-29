@@ -7,15 +7,16 @@ import {
 import { WarehouseNotFoundError } from '../../../domain/inventory.errors.js';
 import { GetReplenishmentSuggestionsQuery } from './get-replenishment-suggestions.query.js';
 import {
-  SugerenciaProductoDto,
-  SugerenciasResponseDto,
-} from '../../dtos/sugerencias-reposicion.dto.js';
+  GetReplenishmentSuggestionsResponse,
+  ReplenishmentSuggestionItem,
+} from './get-replenishment-suggestions.response.js';
 
 @Injectable()
 @QueryHandler(GetReplenishmentSuggestionsQuery)
-export class GetReplenishmentSuggestionsHandler
-  implements IQueryHandler<GetReplenishmentSuggestionsQuery, SugerenciasResponseDto>
-{
+export class GetReplenishmentSuggestionsHandler implements IQueryHandler<
+  GetReplenishmentSuggestionsQuery,
+  GetReplenishmentSuggestionsResponse
+> {
   constructor(
     @Inject(INVENTORY_STOCK_REPOSITORY)
     private readonly stockRepository: InventoryStockRepository,
@@ -23,15 +24,13 @@ export class GetReplenishmentSuggestionsHandler
 
   async execute(
     query: GetReplenishmentSuggestionsQuery,
-  ): Promise<SugerenciasResponseDto> {
+  ): Promise<GetReplenishmentSuggestionsResponse> {
     const warehouseExists = await this.stockRepository.existsWarehouse(
       query.empresaId,
       query.almacenId,
     );
 
-    if (!warehouseExists) {
-      throw new WarehouseNotFoundError(query.almacenId);
-    }
+    if (!warehouseExists) throw new WarehouseNotFoundError(query.almacenId);
 
     const cutoff = query.fechaCorte ?? new Date();
     const stocks = await this.stockRepository.findStocks(
@@ -39,7 +38,7 @@ export class GetReplenishmentSuggestionsHandler
       query.almacenId,
     );
 
-    const sugerencias: SugerenciaProductoDto[] = await Promise.all(
+    const sugerencias: ReplenishmentSuggestionItem[] = await Promise.all(
       stocks.map(async (stock) => {
         const unitsSold30Days = await this.stockRepository.getUnitsSoldIn30Days(
           query.empresaId,

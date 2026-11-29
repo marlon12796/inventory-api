@@ -1,5 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+  IsDateString,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export class SugerirReposicionQueryDto {
   @ApiProperty({
@@ -11,10 +16,14 @@ export class SugerirReposicionQueryDto {
   almacenId!: string;
 
   @ApiPropertyOptional({
-    description: 'Fecha de corte ISO-8601 para calcular la demanda de los últimos 30 días (por defecto: fecha actual)',
+    description:
+      'Fecha de corte ISO-8601 para calcular la demanda de los últimos 30 días (por defecto: fecha actual)',
     example: '2026-11-28T23:59:59.000Z',
   })
-  @IsDateString({}, { message: 'fechaCorte debe ser una cadena ISO-8601 válida' })
+  @IsDateString(
+    {},
+    { message: 'fechaCorte debe ser una cadena ISO-8601 válida' },
+  )
   @IsOptional()
   fechaCorte?: string;
 }

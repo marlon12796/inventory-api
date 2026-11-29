@@ -22,7 +22,7 @@ import { TenantGuard } from '../../../common/infrastructure/tenant.guard.js';
 import {
   MovimientoResponseDto,
   RegistrarMovimientoDto,
-} from '../../application/dtos/registrar-movimiento.dto.js';
+} from '../http/dto/registrar-movimiento.dto.js';
 import { RegisterMovementCommand } from '../../application/commands/register-movement/register-movement.command.js';
 
 @ApiTags('Movimientos')

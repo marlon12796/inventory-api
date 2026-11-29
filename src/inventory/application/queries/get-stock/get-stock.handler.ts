@@ -5,17 +5,17 @@ import {
   type InventoryStockRepository,
 } from '../../../domain/inventory-stock.repository.js';
 import { GetStockQuery } from './get-stock.query.js';
-import { StockItemResponseDto } from '../../dtos/consultar-stock.dto.js';
+import { GetStockResponseItem } from './get-stock.response.js';
 
 @Injectable()
 @QueryHandler(GetStockQuery)
-export class GetStockHandler implements IQueryHandler<GetStockQuery, StockItemResponseDto[]> {
+export class GetStockHandler implements IQueryHandler<GetStockQuery, GetStockResponseItem[]> {
   constructor(
     @Inject(INVENTORY_STOCK_REPOSITORY)
     private readonly stockRepository: InventoryStockRepository,
   ) {}
 
-  async execute(query: GetStockQuery): Promise<StockItemResponseDto[]> {
+  async execute(query: GetStockQuery): Promise<GetStockResponseItem[]> {
     const stocks = await this.stockRepository.findStocks(
       query.empresaId,
       query.almacenId,

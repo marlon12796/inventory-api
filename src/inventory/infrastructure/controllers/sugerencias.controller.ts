@@ -11,7 +11,7 @@ import { TenantGuard } from '../../../common/infrastructure/tenant.guard.js';
 import {
   SugerirReposicionQueryDto,
   SugerenciasResponseDto,
-} from '../../application/dtos/sugerencias-reposicion.dto.js';
+} from '../http/dto/sugerencias-reposicion.dto.js';
 import { GetReplenishmentSuggestionsQuery } from '../../application/queries/get-replenishment-suggestions/get-replenishment-suggestions.query.js';
 
 @ApiTags('Sugerencias')

@@ -2,17 +2,19 @@
 
 ## 1. Resumen de lo Implementado
 
-### Arquitectura CQRS pura (`@nestjs/cqrs`):
+### Arquitectura CQRS pura y Fronteras por Capas:
 - **Capa Application**:
-  - `commands/register-movement/`: `RegisterMovementCommand` y `RegisterMovementHandler`.
-  - `queries/get-stock/`: `GetStockQuery` y `GetStockHandler`.
-  - `queries/get-replenishment-suggestions/`: `GetReplenishmentSuggestionsQuery` y `GetReplenishmentSuggestionsHandler`.
+  - `commands/register-movement/`: `RegisterMovementCommand`, `RegisterMovementHandler` y `RegisterMovementResponse`.
+  - `queries/get-stock/`: `GetStockQuery`, `GetStockHandler` y `GetStockResponseItem`.
+  - `queries/get-replenishment-suggestions/`: `GetReplenishmentSuggestionsQuery`, `GetReplenishmentSuggestionsHandler` y `GetReplenishmentSuggestionsResponse`.
+  - Cero dependencias de HTTP (`@ApiProperty`, `class-validator`).
+- **Capa Infrastructure**:
+  - `http/dto/`: DTOs de transporte HTTP decorados con `@ApiProperty` y validadores (`class-validator`).
+  - Controladores HTTP inyectan `CommandBus` y `QueryBus`.
+  - `persistence/`: Repositorio con Prisma y SQL.
 - **Capa Domain**:
   - `InventoryStock.evaluarReposicion(ventas30Dias)` ejecuta la fórmula en el Aggregate Root y delega en el Domain Service `ReplenishmentPolicy`.
-  - `InventoryStockRepository` expone `getUnitsSoldIn30Days(empresaId, almacenId, productoId, cutoffDate)` y `existsWarehouse(empresaId, almacenId)`.
-- **Capa Infrastructure**:
-  - `SugerenciasController` inyecta `QueryBus` y delega a `GetReplenishmentSuggestionsQuery`.
-  - Swagger OpenAPI documentado.
+  - `InventoryStockRepository` puerto puro en Dominio.
 
 ---
 

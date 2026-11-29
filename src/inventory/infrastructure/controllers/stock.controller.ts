@@ -10,7 +10,7 @@ import { TenantGuard } from '../../../common/infrastructure/tenant.guard.js';
 import {
   ConsultarStockQueryDto,
   StockItemResponseDto,
-} from '../../application/dtos/consultar-stock.dto.js';
+} from '../http/dto/consultar-stock.dto.js';
 import { GetStockQuery } from '../../application/queries/get-stock/get-stock.query.js';
 
 @ApiTags('Stock')

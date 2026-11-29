@@ -12,12 +12,12 @@ import {
   type InventoryStockRepository,
 } from '../../../domain/inventory-stock.repository.js';
 import { RegisterMovementCommand } from './register-movement.command.js';
-import { MovimientoResponseDto } from '../../dtos/registrar-movimiento.dto.js';
+import { RegisterMovementResponse } from './register-movement.response.js';
 
 @Injectable()
 @CommandHandler(RegisterMovementCommand)
 export class RegisterMovementHandler
-  implements ICommandHandler<RegisterMovementCommand, MovimientoResponseDto>
+  implements ICommandHandler<RegisterMovementCommand, RegisterMovementResponse>
 {
   constructor(
     @Inject(INVENTORY_STOCK_REPOSITORY)
@@ -26,7 +26,7 @@ export class RegisterMovementHandler
     private readonly idempotencyManager: IdempotencyManager,
   ) {}
 
-  async execute(command: RegisterMovementCommand): Promise<MovimientoResponseDto> {
+  async execute(command: RegisterMovementCommand): Promise<RegisterMovementResponse> {
     const key = command.idempotencyKey?.trim();
 
     // Hash determinista del payload para detectar alteraciones
@@ -41,7 +41,7 @@ export class RegisterMovementHandler
       )
       .digest('hex');
 
-    const executeOperation = async (): Promise<MovimientoResponseDto> => {
+    const executeOperation = async (): Promise<RegisterMovementResponse> => {
       const result = await this.stockRepository.executeMovementInTransaction({
         empresaId: command.empresaId,
         almacenId: command.almacenId,

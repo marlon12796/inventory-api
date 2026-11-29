@@ -186,33 +186,24 @@ Dos ejemplos concretos de corrección o rechazo:
 
 El código final fue revisado, compilado y probado en el repositorio. No se reutilizó código de terceros fuera de las dependencias declaradas —NestJS, Prisma, PostgreSQL driver, Swagger, class-validator, Supertest y Vitest— ni se utilizaron datos o credenciales reales.
 
-## 9. Ejecución local
+## 9. Ejecución local con Docker
 
-Requisitos: Node.js, pnpm y Docker.
-
-```bash
-pnpm install
-docker compose up -d postgres
-pnpm exec prisma migrate deploy
-pnpm exec prisma db seed
-pnpm run start:dev
-```
-
-La API queda en `http://localhost:3000` y Swagger en `http://localhost:3000/docs`.
-
-### Desarrollo con Docker
+Requisitos: Docker y Docker Compose.
 
 El `Dockerfile` usa targets multistage (`development`, `build` y `production`). El archivo `docker-compose.override.yml` agrega la API, monta el código fuente y ejecuta `pnpm run start:dev` con watch:
 
 ```bash
-docker compose up -d postgres
-docker compose run --rm api pnpm exec prisma migrate deploy
-docker compose run --rm api pnpm exec prisma db seed
-docker compose up --build api
+docker compose up --build
 ```
 
-El override conecta la aplicación al hostname interno `postgres` y conserva `node_modules` en un volumen anónimo para que el montaje del código en Windows no lo oculte.
-Antes de ejecutar estos comandos, copia `.env.example` a `.env` y cambia los valores locales. `.env` está excluido de Git; en producción, inyecta estos valores desde el gestor de secretos de la plataforma.
+El override conecta la aplicación al hostname interno `postgres`. El entrypoint de desarrollo aplica las migraciones y luego ejecuta `pnpm run start:dev` con watch. La única URL de conexión es `DATABASE_URL`.
+Antes de ejecutar estos comandos, copia `.env.example` a `.env` y cambia los valores locales. `.env` está excluido de Git; en producción, inyecta `DATABASE_URL` desde el gestor de secretos de la plataforma.
+
+Para cargar los datos ficticios iniciales una sola vez:
+
+```bash
+docker compose exec api pnpm exec prisma db seed
+```
 
 ## 10. Diseño AWS (sin desplegar)
 

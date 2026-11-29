@@ -3,6 +3,8 @@ services:
     build:
       context: .
       target: development
+      args:
+        DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
     container_name: inventory_api
     init: true
     depends_on:
@@ -11,8 +13,10 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-development}
       PORT: ${PORT:-3000}
-      DATABASE_URL: ${DATABASE_URL_DOCKER:?DATABASE_URL_DOCKER is required}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       CHOKIDAR_USEPOLLING: ${CHOKIDAR_USEPOLLING:-true}
+      TSC_WATCHFILE: ${TSC_WATCHFILE:-FixedPollingInterval}
+      TSC_WATCHDIRECTORY: ${TSC_WATCHDIRECTORY:-FixedPollingInterval}
     ports:
       - "3000:3000"
     volumes:

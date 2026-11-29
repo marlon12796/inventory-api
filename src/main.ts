@@ -7,6 +7,7 @@ import { AllExceptionsFilter } from './common/infrastructure/all-exceptions.filt
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -22,7 +23,7 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('API de Reposición de Inventario')
     .setDescription(
-      'Plataforma Multi-Tenant de Reposición de Inventario y Almacenes (Bluepoint AI - Desarrollada bajo M-SDD)',
+      'Plataforma Multi-Tenant de Reposición de Inventario y Almacenes (Bluepoint AI - Desarrollada bajo M-SDD).',
     )
     .setVersion('1.0')
     .addApiKey(
@@ -30,14 +31,21 @@ async function bootstrap() {
         type: 'apiKey',
         name: 'X-Empresa-Id',
         in: 'header',
-        description: 'Identificador de la empresa / tenant (ej: empresa-alpha, empresa-beta)',
+        description:
+          'Identificador de la empresa / tenant (ej: empresa-alpha, empresa-beta)',
       },
       'X-Empresa-Id',
     )
     .addTag('Health', 'Verificación de estado y conectividad')
-    .addTag('Movimientos', 'Registro de ingresos y ventas con control de concurrencia e idempotencia')
+    .addTag(
+      'Movimientos',
+      'Registro de ingresos y ventas con control de concurrencia e idempotencia',
+    )
     .addTag('Stock', 'Consulta de stock actual y en tránsito')
-    .addTag('Sugerencias', 'Cálculo logístico de reposición por almacén y fecha de corte')
+    .addTag(
+      'Sugerencias',
+      'Cálculo logístico de reposición por almacén y fecha de corte',
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

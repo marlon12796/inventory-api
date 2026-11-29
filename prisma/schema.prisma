@@ -14,7 +14,7 @@ enum TipoMovimiento {
 enum IdempotencyStatus {
   PROCESSING
   COMPLETED
-  FAILED
+  INDETERMINATE
 }
 
 model Company {
@@ -92,15 +92,19 @@ model Movement {
 model IdempotencyRecord {
   id           String            @id @default(uuid())
   empresaId    String
-  key          String
   operation    String
-  requestHash  String
+  key          String
+  requestHash  String?
   status       IdempotencyStatus @default(PROCESSING)
   statusCode   Int?
   responseBody Json?
+  error        String?
+  expiresAt    DateTime?
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
 
-  @@unique([empresaId, key])
+  @@unique([empresaId, operation, key])
+  @@index([expiresAt])
+  @@index([status])
   @@map("idempotency_records")
 }

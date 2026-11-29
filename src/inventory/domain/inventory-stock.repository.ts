@@ -23,6 +23,8 @@ export interface MovementTransactionResult {
 }
 
 export interface InventoryStockRepository {
+  existsWarehouse(empresaId: string, almacenId: string): Promise<boolean>;
+
   findStocks(
     empresaId: string,
     almacenId?: string,

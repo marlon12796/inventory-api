@@ -7,6 +7,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { CommandBus } from '@nestjs/cqrs';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -22,7 +23,7 @@ import {
   MovimientoResponseDto,
   RegistrarMovimientoDto,
 } from '../../application/dtos/registrar-movimiento.dto.js';
-import { RegistrarMovimientoUseCase } from '../../application/use-cases/registrar-movimiento.use-case.js';
+import { RegisterMovementCommand } from '../../application/commands/register-movement/register-movement.command.js';
 
 @ApiTags('Movimientos')
 @Controller('movimientos')
@@ -33,9 +34,7 @@ import { RegistrarMovimientoUseCase } from '../../application/use-cases/registra
   description: 'Identificador único de la empresa tenant (ej: empresa-alpha, empresa-beta)',
 })
 export class MovimientosController {
-  constructor(
-    private readonly registrarMovimientoUseCase: RegistrarMovimientoUseCase,
-  ) {}
+  constructor(private readonly commandBus: CommandBus) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -70,10 +69,15 @@ export class MovimientosController {
     @Headers('idempotency-key') idempotencyKey: string | undefined,
     @Body() dto: RegistrarMovimientoDto,
   ): Promise<MovimientoResponseDto> {
-    return this.registrarMovimientoUseCase.execute(
-      empresaId,
-      dto,
-      idempotencyKey,
+    return this.commandBus.execute(
+      new RegisterMovementCommand(
+        empresaId,
+        dto.almacenId,
+        dto.productoId,
+        dto.tipo,
+        dto.cantidad,
+        idempotencyKey || dto.idempotencyKey,
+      ),
     );
   }
 }

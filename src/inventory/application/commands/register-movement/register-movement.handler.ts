@@ -1,22 +1,24 @@
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Injectable } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { TipoMovimiento } from '@prisma/client';
 import {
   IDEMPOTENCY_MANAGER,
   type IdempotencyManager,
-} from '../../../common/application/idempotency.manager.js';
-import { IdempotencyOperation } from '../../../common/domain/idempotency.domain.js';
+} from '../../../../common/application/idempotency.manager.js';
+import { IdempotencyOperation } from '../../../../common/domain/idempotency.domain.js';
 import {
   INVENTORY_STOCK_REPOSITORY,
   type InventoryStockRepository,
-} from '../../domain/inventory-stock.repository.js';
-import {
-  MovimientoResponseDto,
-  RegistrarMovimientoDto,
-} from '../dtos/registrar-movimiento.dto.js';
+} from '../../../domain/inventory-stock.repository.js';
+import { RegisterMovementCommand } from './register-movement.command.js';
+import { MovimientoResponseDto } from '../../dtos/registrar-movimiento.dto.js';
 
 @Injectable()
-export class RegistrarMovimientoUseCase {
+@CommandHandler(RegisterMovementCommand)
+export class RegisterMovementHandler
+  implements ICommandHandler<RegisterMovementCommand, MovimientoResponseDto>
+{
   constructor(
     @Inject(INVENTORY_STOCK_REPOSITORY)
     private readonly stockRepository: InventoryStockRepository,
@@ -24,38 +26,33 @@ export class RegistrarMovimientoUseCase {
     private readonly idempotencyManager: IdempotencyManager,
   ) {}
 
-  async execute(
-    empresaId: string,
-    dto: RegistrarMovimientoDto,
-    headerIdempotencyKey?: string,
-  ): Promise<MovimientoResponseDto> {
-    const key = (headerIdempotencyKey || dto.idempotencyKey)?.trim();
+  async execute(command: RegisterMovementCommand): Promise<MovimientoResponseDto> {
+    const key = command.idempotencyKey?.trim();
 
-    // Calcular hash criptográfico determinista del payload
+    // Hash determinista del payload para detectar alteraciones
     const payloadHash = createHash('sha256')
       .update(
         JSON.stringify({
-          almacenId: dto.almacenId,
-          productoId: dto.productoId,
-          tipo: dto.tipo,
-          cantidad: dto.cantidad,
+          almacenId: command.almacenId,
+          productoId: command.productoId,
+          tipo: command.tipo,
+          cantidad: command.cantidad,
         }),
       )
       .digest('hex');
 
-    // Orquestación limpia de la operación a través del repositorio y agregado
     const executeOperation = async (): Promise<MovimientoResponseDto> => {
       const result = await this.stockRepository.executeMovementInTransaction({
-        empresaId,
-        almacenId: dto.almacenId,
-        productoId: dto.productoId,
+        empresaId: command.empresaId,
+        almacenId: command.almacenId,
+        productoId: command.productoId,
         operation: (stock) => {
-          if (dto.tipo === TipoMovimiento.VENTA) {
-            stock.registrarVenta(dto.cantidad);
+          if (command.tipo === TipoMovimiento.VENTA) {
+            stock.registrarVenta(command.cantidad);
           } else {
-            stock.registrarIngreso(dto.cantidad);
+            stock.registrarIngreso(command.cantidad);
           }
-          return { tipo: dto.tipo, cantidad: dto.cantidad };
+          return { tipo: command.tipo, cantidad: command.cantidad };
         },
       });
 
@@ -72,7 +69,7 @@ export class RegistrarMovimientoUseCase {
 
     if (key) {
       return this.idempotencyManager.execute(
-        empresaId,
+        command.empresaId,
         IdempotencyOperation.INVENTORY_MOVEMENT,
         key,
         {

@@ -16,6 +16,16 @@ import {
 export class PrismaInventoryStockRepository implements InventoryStockRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async existsWarehouse(empresaId: string, almacenId: string): Promise<boolean> {
+    const count = await this.prisma.warehouse.count({
+      where: {
+        empresaId,
+        id: almacenId,
+      },
+    });
+    return count > 0;
+  }
+
   async findStocks(
     empresaId: string,
     almacenId?: string,

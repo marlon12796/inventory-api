@@ -1,11 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Injectable } from '@nestjs/common';
-import { createHash } from 'crypto';
 import { TipoMovimiento } from '@prisma/client';
-import {
-  IDEMPOTENCY_MANAGER,
-  type IdempotencyManager,
-} from '../../../../common/application/idempotency.manager.js';
+import { IdempotencyService } from '../../../../common/application/idempotency.service.js';
 import { IdempotencyOperation } from '../../../../common/domain/idempotency.domain.js';
 import {
   INVENTORY_STOCK_REPOSITORY,
@@ -22,65 +18,47 @@ export class RegisterMovementHandler
   constructor(
     @Inject(INVENTORY_STOCK_REPOSITORY)
     private readonly stockRepository: InventoryStockRepository,
-    @Inject(IDEMPOTENCY_MANAGER)
-    private readonly idempotencyManager: IdempotencyManager,
+    private readonly idempotencyService: IdempotencyService,
   ) {}
 
   async execute(command: RegisterMovementCommand): Promise<RegisterMovementResponse> {
-    const key = command.idempotencyKey?.trim();
-
-    // Hash determinista del payload para detectar alteraciones
-    const payloadHash = createHash('sha256')
-      .update(
-        JSON.stringify({
-          almacenId: command.almacenId,
-          productoId: command.productoId,
-          tipo: command.tipo,
-          cantidad: command.cantidad,
-        }),
-      )
-      .digest('hex');
-
-    const executeOperation = async (): Promise<RegisterMovementResponse> => {
-      const result = await this.stockRepository.executeMovementInTransaction({
-        empresaId: command.empresaId,
-        almacenId: command.almacenId,
-        productoId: command.productoId,
-        operation: (stock) => {
-          if (command.tipo === TipoMovimiento.VENTA) {
-            stock.registrarVenta(command.cantidad);
-          } else {
-            stock.registrarIngreso(command.cantidad);
-          }
-          return { tipo: command.tipo, cantidad: command.cantidad };
-        },
-      });
-
-      return {
-        id: result.movementId,
-        almacenId: result.stock.almacenId,
-        productoId: result.stock.productoId,
-        tipo: result.tipo,
-        cantidad: result.cantidad,
-        stockResultante: result.stockResultante,
-        createdAt: result.createdAt.toISOString(),
-      };
+    const payload = {
+      almacenId: command.almacenId,
+      productoId: command.productoId,
+      tipo: command.tipo,
+      cantidad: command.cantidad,
     };
 
-    if (key) {
-      return this.idempotencyManager.execute(
-        command.empresaId,
-        IdempotencyOperation.INVENTORY_MOVEMENT,
-        key,
-        {
-          lockTtlSeconds: 30,
-          resultTtlSeconds: 86400,
-          requestHash: payloadHash,
-        },
-        executeOperation,
-      );
-    }
+    return this.idempotencyService.execute<RegisterMovementResponse>(
+      command.empresaId,
+      IdempotencyOperation.INVENTORY_MOVEMENT,
+      command.idempotencyKey,
+      payload,
+      async () => {
+        const result = await this.stockRepository.executeMovementInTransaction({
+          empresaId: command.empresaId,
+          almacenId: command.almacenId,
+          productoId: command.productoId,
+          operation: (stock) => {
+            if (command.tipo === TipoMovimiento.VENTA) {
+              stock.registrarVenta(command.cantidad);
+            } else {
+              stock.registrarIngreso(command.cantidad);
+            }
+            return { tipo: command.tipo, cantidad: command.cantidad };
+          },
+        });
 
-    return executeOperation();
+        return {
+          id: result.movementId,
+          almacenId: result.stock.almacenId,
+          productoId: result.stock.productoId,
+          tipo: result.tipo,
+          cantidad: result.cantidad,
+          stockResultante: result.stockResultante,
+          createdAt: result.createdAt.toISOString(),
+        };
+      },
+    );
   }
 }

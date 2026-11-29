@@ -1,5 +1,7 @@
 # Inventory API — Prueba técnica Bluepoint AI
 
+![Arquitectura AWS de la API](docs/aws.png)
+
 API de reposición de inventario multiempresa construida con TypeScript estricto, NestJS, Prisma y PostgreSQL.
 
 ## 1. Resultado y alcance
@@ -208,5 +210,3 @@ docker compose exec api pnpm exec prisma db seed
 ## 10. Diseño AWS (sin desplegar)
 
 La propuesta de arquitectura, la decisión entre EC2/Lambda, la gestión de PostgreSQL y el criterio para separar el cálculo de reposición están documentados en [`docs/aws.md`](docs/aws.md).
-
-![Arquitectura AWS de la API](docs/aws.png)

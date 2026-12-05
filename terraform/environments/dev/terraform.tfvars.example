@@ -1,0 +1,3 @@
+aws_region       = "us-east-1"
+environment      = "dev"
+lambda_image_uri = "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/inventory-api:dev-COMMIT_SHA"

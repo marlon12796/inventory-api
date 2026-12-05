@@ -45,6 +45,15 @@ lerna-debug.log*
 .env.production.local
 .env.local
 
+# Terraform sensitive/local state
+*.tfvars
+!*.tfvars.example
+*.tfvars.json
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfplan
+
 # temp directory
 .temp
 .tmp

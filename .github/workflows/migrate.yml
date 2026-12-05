@@ -1,0 +1,43 @@
+name: Migrate Database
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - prod
+
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+
+      - name: Fetch ECS task definition
+        env:
+          ECS_TASK_DEFINITION: ${{ vars.ECS_TASK_DEFINITION || format('inventory-api-{0}', inputs.environment) }}
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition "$ECS_TASK_DEFINITION" \
+            --query 'taskDefinition' > task-definition.json
+
+      - name: Run ECS database migration
+        env:
+          ECS_CLUSTER: ${{ vars.ECS_CLUSTER || format('inventory-api-{0}', inputs.environment) }}
+          ECS_SERVICE: ${{ vars.ECS_SERVICE || format('inventory-api-{0}', inputs.environment) }}
+          MIGRATION_TASK_FAMILY: ${{ format('inventory-api-{0}-migration', inputs.environment) }}
+          TASK_DEFINITION_FILE: task-definition.json
+        run: bash .github/scripts/run-ecs-migration.sh

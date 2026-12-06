@@ -1,1 +1,1 @@
-{"executed":[],"ok":true}
+{"error":"column \"stock\" of relation \"product_warehouse_stocks\" does not exist","ok":false}

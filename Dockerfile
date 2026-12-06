@@ -18,6 +18,7 @@ RUN --mount=type=cache,id=inventory-api-pnpm,target=/var/cache/pnpm \
     pnpm install --store-dir /var/cache/pnpm --frozen-lockfile
 
 RUN DATABASE_URL="${DATABASE_URL}" pnpm exec prisma generate
+RUN pnpm prune --prod
 
 FROM base AS development
 
@@ -44,15 +45,19 @@ COPY . .
 RUN DATABASE_URL="${DATABASE_URL}" pnpm exec prisma generate
 RUN pnpm run build
 
-FROM base AS production
+FROM node:24-alpine AS production
 
 COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt/extensions/lambda-adapter
+
+WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=3000
 
 COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/prisma/migrations ./prisma/migrations
 
 EXPOSE 3000
 

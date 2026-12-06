@@ -26,3 +26,14 @@ variable "database_url" {
   type      = string
   sensitive = true
 }
+
+variable "timeout" {
+  type    = number
+  default = 30
+}
+
+variable "command" {
+  type        = list(string)
+  default     = null
+  description = "Optional container CMD override."
+}

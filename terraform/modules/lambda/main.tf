@@ -4,8 +4,15 @@ resource "aws_lambda_function" "this" {
   kms_key_arn   = var.kms_key_arn
   package_type  = "Image"
   image_uri     = var.image_uri
-  timeout       = 30
+  timeout       = var.timeout
   memory_size   = 512
+
+  dynamic "image_config" {
+    for_each = var.command == null ? [] : [1]
+    content {
+      command = var.command
+    }
+  }
 
   vpc_config {
     subnet_ids         = var.subnet_ids

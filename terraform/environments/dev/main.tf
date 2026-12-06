@@ -55,6 +55,21 @@ module "lambda" {
   database_url       = "postgresql://${var.db_username}:${urlencode(random_password.db.result)}@${module.rds.endpoint}:${module.rds.port}/${module.rds.database_name}?connection_limit=1&sslmode=no-verify"
 }
 
+module "lambda_migrate" {
+  source = "../../modules/lambda"
+
+  function_name      = "inventory-api-dev-migrate"
+  environment        = var.environment
+  image_uri          = var.lambda_image_uri
+  role_arn           = module.iam.lambda_role_arn
+  kms_key_arn        = module.kms.key_arn
+  timeout            = 300
+  command            = ["node", "dist/migrate.js"]
+  subnet_ids         = module.network.private_subnet_ids
+  security_group_ids = [module.network.lambda_security_group_id]
+  database_url       = "postgresql://${var.db_username}:${urlencode(random_password.db.result)}@${module.rds.endpoint}:${module.rds.port}/${module.rds.database_name}?connection_limit=1&sslmode=no-verify"
+}
+
 module "api_gateway" {
   source = "../../modules/api-gateway"
 

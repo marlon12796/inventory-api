@@ -1,1 +1,1 @@
-{"error":"column \"stock\" of relation \"product_warehouse_stocks\" does not exist","ok":false}
+{"ok":true,"seeded":true}

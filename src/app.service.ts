@@ -11,6 +11,7 @@ export class AppService {
     return {
       status: 'ok',
       service: 'inventory-api',
+      environment: process.env.APP_ENV ?? 'local',
       timestamp: new Date().toISOString(),
       database: 'connected',
     };

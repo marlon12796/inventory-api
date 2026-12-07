@@ -91,6 +91,8 @@ jobs:
           echo "IMAGE_URI=$IMAGE_URI" >> "$GITHUB_ENV"
 
       - name: Update Lambdas
+        # TODO: remove condition when prod infra exists
+        if: needs.changes.outputs.environment != 'prod'
         env:
           TARGET_ENV: ${{ needs.changes.outputs.environment }}
         run: |
@@ -100,7 +102,7 @@ jobs:
           aws lambda wait function-updated --function-name "inventory-api-${TARGET_ENV}-migrate"
 
       - name: Run migrations if prisma/migrations changed
-        if: needs.changes.outputs.migrations == 'true' || needs.changes.outputs.environment == 'prod'
+        if: needs.changes.outputs.environment != 'prod' && needs.changes.outputs.migrations == 'true'
         uses: ./.github/actions/run-migration
         with:
           function-name: inventory-api-${{ needs.changes.outputs.environment }}-migrate

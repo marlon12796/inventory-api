@@ -12,6 +12,7 @@ export class AppService {
       status: 'ok',
       service: 'inventory-api',
       environment: process.env.APP_ENV ?? 'local',
+      uptimeSeconds: Math.floor(process.uptime()),
       timestamp: new Date().toISOString(),
       database: 'connected',
     };

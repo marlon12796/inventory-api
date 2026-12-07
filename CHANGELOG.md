@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/marlon12796/inventory-api/compare/v0.2.0...v0.3.0) (2026-12-07)
+
+
+### Features
+
+* add GitHub Actions workflows for CI, deployment, migration, and releases ([fb28ce6](https://github.com/marlon12796/inventory-api/commit/fb28ce67c8f2614640c45cbe8ed7d35319ee189e))
+
 ## [0.2.0](https://github.com/marlon12796/inventory-api/compare/v0.1.0...v0.2.0) (2026-12-07)
 
 

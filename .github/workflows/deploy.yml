@@ -57,6 +57,7 @@ jobs:
           fi
           echo "environment=$ENV" >> "$GITHUB_OUTPUT"
           echo "image_tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "::notice::Resolved event=${{ github.event_name }} ref=${{ github.ref_name }} -> env=$ENV tag=$TAG migrations=${{ steps.filter.outputs.migrations }}"
 
   deploy:
     needs: [ci, changes]
@@ -86,9 +87,15 @@ jobs:
           IMAGE_TAG: ${{ needs.changes.outputs.image_tag }}
         run: |
           IMAGE_URI="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+          echo "::group::Build and push $IMAGE_URI"
           docker build --build-arg DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" -t "$IMAGE_URI" .
           docker push "$IMAGE_URI"
+          echo "::endgroup::"
+          echo "::notice::Pushed $IMAGE_URI"
           echo "IMAGE_URI=$IMAGE_URI" >> "$GITHUB_ENV"
+          echo "### Deploy Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Environment:** \`${{ needs.changes.outputs.environment }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Image:** \`${IMAGE_URI}\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Update Lambdas
         # TODO: remove condition when prod infra exists
@@ -96,10 +103,13 @@ jobs:
         env:
           TARGET_ENV: ${{ needs.changes.outputs.environment }}
         run: |
+          echo "::group::Updating inventory-api-${TARGET_ENV} and inventory-api-${TARGET_ENV}-migrate"
           aws lambda update-function-code --function-name "inventory-api-${TARGET_ENV}" --image-uri "$IMAGE_URI"
           aws lambda update-function-code --function-name "inventory-api-${TARGET_ENV}-migrate" --image-uri "$IMAGE_URI"
           aws lambda wait function-updated --function-name "inventory-api-${TARGET_ENV}"
           aws lambda wait function-updated --function-name "inventory-api-${TARGET_ENV}-migrate"
+          echo "::endgroup::"
+          echo "::notice::Lambdas updated for ${TARGET_ENV} with ${IMAGE_URI}"
 
       - name: Run migrations if prisma/migrations changed
         if: needs.changes.outputs.environment != 'prod' && needs.changes.outputs.migrations == 'true'

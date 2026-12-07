@@ -17,20 +17,16 @@ jobs:
     runs-on: ubuntu-24.04
     environment: ${{ inputs.environment }}
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-to-assume: arn:aws:iam::697961194138:role/inventory-api-github-deploy
+          aws-region: us-east-1
 
-      - name: Invoke migration Lambda
-        env:
-          MIGRATE_FUNCTION_NAME: ${{ vars.MIGRATE_FUNCTION_NAME || format('inventory-api-{0}-migrate', inputs.environment) }}
-        run: |
-          aws lambda invoke \
-            --function-name "$MIGRATE_FUNCTION_NAME" \
-            --cli-binary-format raw-in-base64-out \
-            --payload '{"httpMethod":"POST","path":"/"}' \
-            response.json
-          cat response.json
-          jq -e '.statusCode == 200' response.json
+      - name: Run migration
+        uses: ./.github/actions/run-migration
+        with:
+          function-name: ${{ vars.MIGRATE_FUNCTION_NAME || format('inventory-api-{0}-migrate', inputs.environment) }}

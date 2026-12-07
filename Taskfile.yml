@@ -1,0 +1,57 @@
+version: '3'
+
+vars:
+  AWS_REGION: us-east-1
+  TF_DIR: terraform/environments/dev
+  TAG: '{{.TAG | default "dev-latest"}}'
+
+tasks:
+  lint:
+    desc: Run linter
+    cmds:
+      - pnpm run lint
+
+  test:
+    desc: Run unit tests
+    cmds:
+      - pnpm test
+
+  build:
+    desc: Build NestJS application
+    cmds:
+      - pnpm run build
+
+  tf:init:
+    desc: Initialize Terraform for dev
+    cmds:
+      - terraform -chdir={{.TF_DIR}} init
+
+  tf:validate:
+    desc: Validate Terraform configuration
+    cmds:
+      - terraform -chdir={{.TF_DIR}} validate
+
+  tf:plan:
+    desc: Plan Terraform changes
+    cmds:
+      - terraform -chdir={{.TF_DIR}} plan -out dev.tfplan
+
+  tf:apply:
+    desc: Apply Terraform plan
+    cmds:
+      - terraform -chdir={{.TF_DIR}} apply dev.tfplan
+
+  tf:destroy:
+    desc: Destroy dev infrastructure
+    cmds:
+      - terraform -chdir={{.TF_DIR}} destroy
+
+  docker:build:
+    desc: Build production container image
+    cmds:
+      - podman build --build-arg DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" -t "{{.ECR_URL}}:{{.TAG}}" .
+
+  docker:push:
+    desc: Push container image to ECR
+    cmds:
+      - podman push "{{.ECR_URL}}:{{.TAG}}"

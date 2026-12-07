@@ -1,0 +1,21 @@
+name: Run Migration Lambda
+description: Invokes the inventory-api migration Lambda and verifies ok == true
+
+inputs:
+  function-name:
+    description: Migration Lambda function name
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Invoke migration Lambda
+      shell: bash
+      run: |
+        aws lambda invoke \
+          --function-name "${{ inputs.function-name }}" \
+          --cli-binary-format raw-in-base64-out \
+          --payload '{"httpMethod":"POST","path":"/"}' \
+          response.json
+        cat response.json
+        jq -e '.ok == true' response.json

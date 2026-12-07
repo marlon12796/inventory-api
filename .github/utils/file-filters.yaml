@@ -1,0 +1,12 @@
+migrations:
+  - 'prisma/migrations/**'
+
+terraform:
+  - 'terraform/**'
+
+api:
+  - 'src/**'
+  - 'prisma/**'
+  - 'package.json'
+  - 'pnpm-lock.yaml'
+  - 'Dockerfile'

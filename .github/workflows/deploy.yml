@@ -1,0 +1,106 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - prod
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      migrations: ${{ steps.filter.outputs.migrations }}
+      environment: ${{ steps.env.outputs.environment }}
+      image_tag: ${{ steps.env.outputs.image_tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check changed paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: .github/utils/file-filters.yaml
+
+      - name: Resolve target environment
+        id: env
+        run: |
+          if [[ "${{ github.event_name }}" == "release" ]]; then
+            ENV="prod"
+            TAG="${{ github.ref_name }}"
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            ENV="${{ inputs.environment }}"
+            TAG="${ENV}-${{ github.sha }}"
+          else
+            ENV="dev"
+            TAG="dev-${{ github.sha }}"
+          fi
+          echo "environment=$ENV" >> "$GITHUB_OUTPUT"
+          echo "image_tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: [ci, changes]
+    runs-on: ubuntu-24.04
+    environment: ${{ needs.changes.outputs.environment }}
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::697961194138:role/inventory-api-github-deploy
+          aws-region: us-east-1
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image
+        env:
+          ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
+          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY || 'inventory-api' }}
+          IMAGE_TAG: ${{ needs.changes.outputs.image_tag }}
+        run: |
+          IMAGE_URI="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+          docker build --build-arg DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" -t "$IMAGE_URI" .
+          docker push "$IMAGE_URI"
+          echo "IMAGE_URI=$IMAGE_URI" >> "$GITHUB_ENV"
+
+      - name: Update Lambdas
+        env:
+          TARGET_ENV: ${{ needs.changes.outputs.environment }}
+        run: |
+          aws lambda update-function-code --function-name "inventory-api-${TARGET_ENV}" --image-uri "$IMAGE_URI"
+          aws lambda update-function-code --function-name "inventory-api-${TARGET_ENV}-migrate" --image-uri "$IMAGE_URI"
+          aws lambda wait function-updated --function-name "inventory-api-${TARGET_ENV}"
+          aws lambda wait function-updated --function-name "inventory-api-${TARGET_ENV}-migrate"
+
+      - name: Run migrations if prisma/migrations changed
+        if: needs.changes.outputs.migrations == 'true' || needs.changes.outputs.environment == 'prod'
+        uses: ./.github/actions/run-migration
+        with:
+          function-name: inventory-api-${{ needs.changes.outputs.environment }}-migrate

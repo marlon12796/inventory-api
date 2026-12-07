@@ -38,8 +38,9 @@ module "ecr" {
 }
 
 module "iam" {
-  source = "../../modules/iam"
-  name   = "inventory-api-dev-lambda"
+  source             = "../../modules/iam"
+  name               = "inventory-api-dev-lambda"
+  ecr_repository_arn = module.ecr.repository_arn
 }
 
 module "lambda" {

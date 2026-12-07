@@ -26,5 +26,9 @@ resource "aws_lambda_function" "this" {
       DATABASE_URL = var.database_url
     }
   }
+
+  lifecycle {
+    ignore_changes = [image_uri]
+  }
 }
 

@@ -15,10 +15,7 @@ COPY prisma ./prisma
 FROM base AS prod-deps
 
 RUN --mount=type=cache,id=inventory-api-pnpm,target=/var/cache/pnpm \
-    pnpm install --store-dir /var/cache/pnpm --frozen-lockfile
-
-RUN DATABASE_URL="${DATABASE_URL}" pnpm exec prisma generate
-RUN pnpm prune --prod
+    pnpm install --prod --store-dir /var/cache/pnpm --frozen-lockfile
 
 FROM base AS development
 

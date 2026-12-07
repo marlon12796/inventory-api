@@ -1,4 +1,4 @@
-import { TipoMovimiento } from '@prisma/client';
+import { TipoMovimiento } from '../../../../generated/prisma/enums.js';
 
 export class RegisterMovementCommand {
   constructor(

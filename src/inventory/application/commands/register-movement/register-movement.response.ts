@@ -1,4 +1,4 @@
-import { TipoMovimiento } from '@prisma/client';
+import { TipoMovimiento } from '#generated/prisma/client.js';
 
 export interface RegisterMovementResponse {
   id: string;

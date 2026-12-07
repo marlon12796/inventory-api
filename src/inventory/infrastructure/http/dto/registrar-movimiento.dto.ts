@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsPositive, IsString } from 'class-validator';
-import { TipoMovimiento } from '@prisma/client';
+import { TipoMovimiento } from '#generated/prisma/client.js';
 
 export class RegistrarMovimientoDto {
   @ApiProperty({

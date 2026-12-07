@@ -18,7 +18,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { AllExceptionsFilter } from '../src/common/infrastructure/all-exceptions.filter.js';
 import { PrismaService } from '../src/common/infrastructure/prisma.service.js';
-import { TipoMovimiento } from '@prisma/client';
+import { TipoMovimiento } from '../src/generated/prisma/client.js';
 
 describe('Prueba de Concurrencia Real: Ventas Simultáneas (SELECT FOR UPDATE)', () => {
   let app: INestApplication;

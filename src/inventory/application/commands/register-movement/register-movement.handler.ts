@@ -1,6 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Injectable } from '@nestjs/common';
-import { TipoMovimiento } from '@prisma/client';
 import { IdempotencyService } from '../../../../common/application/idempotency.service.js';
 import { IdempotencyOperation } from '../../../../common/domain/idempotency.domain.js';
 import {
@@ -9,19 +8,23 @@ import {
 } from '../../../domain/inventory-stock.repository.js';
 import { RegisterMovementCommand } from './register-movement.command.js';
 import { RegisterMovementResponse } from './register-movement.response.js';
+import { TipoMovimiento } from '../../../../generated/prisma/enums.js';
 
 @Injectable()
 @CommandHandler(RegisterMovementCommand)
-export class RegisterMovementHandler
-  implements ICommandHandler<RegisterMovementCommand, RegisterMovementResponse>
-{
+export class RegisterMovementHandler implements ICommandHandler<
+  RegisterMovementCommand,
+  RegisterMovementResponse
+> {
   constructor(
     @Inject(INVENTORY_STOCK_REPOSITORY)
     private readonly stockRepository: InventoryStockRepository,
     private readonly idempotencyService: IdempotencyService,
   ) {}
 
-  async execute(command: RegisterMovementCommand): Promise<RegisterMovementResponse> {
+  async execute(
+    command: RegisterMovementCommand,
+  ): Promise<RegisterMovementResponse> {
     const payload = {
       almacenId: command.almacenId,
       productoId: command.productoId,

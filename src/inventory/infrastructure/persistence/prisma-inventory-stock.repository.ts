@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { TipoMovimiento } from '@prisma/client';
+import { TipoMovimiento } from '#generated/prisma/client.js';
 import { PrismaService } from '../../../common/infrastructure/prisma.service.js';
 import { InventoryStock } from '../../domain/entities/inventory-stock.entity.js';
 import {

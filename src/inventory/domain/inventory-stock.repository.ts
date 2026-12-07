@@ -1,4 +1,4 @@
-import { TipoMovimiento } from '@prisma/client';
+import { TipoMovimiento } from '#generated/prisma/client.js';
 import { InventoryStock } from './entities/inventory-stock.entity.js';
 
 export const INVENTORY_STOCK_REPOSITORY = Symbol('INVENTORY_STOCK_REPOSITORY');

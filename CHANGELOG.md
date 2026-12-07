@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/marlon12796/inventory-api/compare/v0.1.0...v0.2.0) (2026-12-07)
+
+
+### Features
+
+* add GitHub Actions workflow for deployment ([84d0587](https://github.com/marlon12796/inventory-api/commit/84d05870f2d6d84d263f82f8abdc7d55e0cd9497))
+
 ## [0.1.0](https://github.com/marlon12796/inventory-api/compare/v0.0.1...v0.1.0) (2026-12-07)
 
 

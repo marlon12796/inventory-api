@@ -80,6 +80,15 @@ resource "aws_iam_role_policy" "github_deploy" {
           "lambda:InvokeFunction"
         ]
         Resource = "arn:aws:lambda:*:*:function:inventory-api-*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "kms:CreateGrant",
+          "kms:Decrypt",
+          "kms:DescribeKey"
+        ]
+        Resource = "arn:aws:kms:*:*:key/*"
       }
     ]
   })

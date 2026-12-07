@@ -30,6 +30,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       migrations: ${{ steps.filter.outputs.migrations }}
+      api: ${{ steps.filter.outputs.api }}
       environment: ${{ steps.env.outputs.environment }}
       image_tag: ${{ steps.env.outputs.image_tag }}
     steps:
@@ -61,6 +62,7 @@ jobs:
 
   deploy:
     needs: [ci, changes]
+    if: needs.changes.outputs.api == 'true' || github.event_name != 'push'
     runs-on: ubuntu-24.04
     environment: ${{ needs.changes.outputs.environment }}
     permissions:

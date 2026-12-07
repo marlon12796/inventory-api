@@ -13,6 +13,7 @@ export class AppService {
       service: 'inventory-api',
       environment: process.env.APP_ENV ?? 'local',
       uptimeSeconds: Math.floor(process.uptime()),
+      prisma: 'v7',
       timestamp: new Date().toISOString(),
       database: 'connected',
     };

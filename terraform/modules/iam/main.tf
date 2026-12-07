@@ -86,7 +86,8 @@ resource "aws_iam_role_policy" "github_deploy" {
         Action = [
           "kms:CreateGrant",
           "kms:Decrypt",
-          "kms:DescribeKey"
+          "kms:DescribeKey",
+          "kms:GenerateDataKey"
         ]
         Resource = "arn:aws:kms:*:*:key/*"
       }

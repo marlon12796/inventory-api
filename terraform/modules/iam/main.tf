@@ -66,6 +66,7 @@ resource "aws_iam_role_policy" "github_deploy" {
         Action = [
           "ecr:BatchCheckLayerAvailability",
           "ecr:CompleteLayerUpload",
+          "ecr:DescribeImages",
           "ecr:InitiateLayerUpload",
           "ecr:PutImage",
           "ecr:UploadLayerPart"
@@ -77,6 +78,7 @@ resource "aws_iam_role_policy" "github_deploy" {
         Action = [
           "lambda:UpdateFunctionCode",
           "lambda:GetFunction",
+          "lambda:GetFunctionConfiguration",
           "lambda:InvokeFunction"
         ]
         Resource = "arn:aws:lambda:*:*:function:inventory-api-*"

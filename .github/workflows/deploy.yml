@@ -89,11 +89,15 @@ jobs:
           IMAGE_TAG: ${{ needs.changes.outputs.image_tag }}
         run: |
           IMAGE_URI="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
-          echo "::group::Build and push $IMAGE_URI"
-          docker build --build-arg DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" -t "$IMAGE_URI" .
-          docker push "$IMAGE_URI"
-          echo "::endgroup::"
-          echo "::notice::Pushed $IMAGE_URI"
+          if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$IMAGE_TAG" >/dev/null 2>&1; then
+            echo "::notice::Image $IMAGE_URI already exists in ECR, skipping build and push"
+          else
+            echo "::group::Build and push $IMAGE_URI"
+            docker build --build-arg DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" -t "$IMAGE_URI" .
+            docker push "$IMAGE_URI"
+            echo "::endgroup::"
+            echo "::notice::Pushed $IMAGE_URI"
+          fi
           echo "IMAGE_URI=$IMAGE_URI" >> "$GITHUB_ENV"
           echo "### Deploy Summary" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Environment:** \`${{ needs.changes.outputs.environment }}\`" >> "$GITHUB_STEP_SUMMARY"
